@@ -267,7 +267,7 @@ function nextBiz(s){const d=parse(s);while(!isBiz(ymd(d)))d.setDate(d.getDate()+
 const KEY='chokin-app-v1';
 function blank(){return{v:1,savedAt:0,start:null,init:{bank:0,cash:0,paypay:0,dpay:0,icoca:0,univ:0,card:0},records:[],
  rules:[{id:'r-shiokuri',name:'仕送り',type:'income',amount:85000,cat:'👵🏻 両親',item:'',acct:'bank',day:1,since:null},
-  {id:'r-yachin',name:'家賃',type:'expense',amount:33760,cat:'🏠 住居/通信',item:'家賃',acct:'bank',day:1,since:null}],
+  {id:'r-yachin',name:'家賃',type:'expense',amount:33760,cat:'🏠 住居/通信',item:'家賃',acct:'bank',day:31,since:null}],
  rem:[{id:'m-baito',name:'バイト代',type:'income',cat:'💰 給料',item:'',acct:'bank',day:15,odd:false},
   {id:'m-gas',name:'ガス代',type:'expense',cat:'🏠 住居/通信',item:'ガス代',acct:'bank',day:15,odd:false,est:4000,estM:[4600, 5200, 5100, 3700, 4500, 5000, 3800, 3700, 3300, 2400, 3300, 3900]},
   {id:'m-water',name:'水道代',type:'expense',cat:'🏠 住居/通信',item:'水道代',acct:'bank',day:15,odd:true,est:5720},
@@ -287,10 +287,11 @@ function migrate(){
   if(!S.mig1){const y=(S.rules||[]).find(r=>r.id==='r-mx7rhbxodrctu'||r.name==='YouTubeプレミアム');if(y){y.acct='paypay';y.day=4}S.mig1=1}
   if(!S.mig2){const y=(S.rules||[]).find(r=>r.id==='r-mx7rhbxodrctu'||r.name==='YouTubeプレミアム');if(y&&S.start)y.since=S.start;S.mig2=1}
   if(!S.mig3){if(!(S.rules||[]).some(r=>r.id==='r-amazon'))S.rules.push({id:'r-amazon',name:'Amazonプライム',type:'expense',amount:2950,cat:'📱 サブスク',item:'',acct:'paypay',day:11,every:12,month:2,since:S.start||null});S.mig3=1}
+  if(!S.mig5){const y=(S.rules||[]).find(r=>r.id==='r-yachin');if(y&&y.day===1){y.day=31;for(const k of Object.keys(S.done))if(k.startsWith('r-yachin:')){const m=k.slice(9),i=S.records.findIndex(x=>x.auto===k&&x.date===m+'-01');if(i>=0){S.records.splice(i,1);delete S.done[k]}}}S.mig5=1}
   if(!S.mig4){if(!(S.rules||[]).some(r=>r.id==='r-pokesleep'))S.rules.push({id:'r-pokesleep',name:'ポケモンスリープ',type:'expense',amount:4900,cat:'📱 サブスク',item:'',acct:'card',day:15,every:6,month:3,since:S.start||null});S.mig4=1}
   for(const r of S.rem){const d=b.rem.find(x=>x.id===r.id);if(d&&d.est&&r.est==null)r.est=d.est;if(d&&d.estM&&!r.estM)r.estM=[...d.estM];if(r.id==='m-water'&&r.est===5400)r.est=5720}
 }
-migrate();
+migrate();localSave();
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){S.savedAt=Date.now();localSave();scheduleBackup()}
 
@@ -335,7 +336,7 @@ function nextDebit(){
   return{date:d,amount:cardDue(m)};
 }
 const inMonth=(r,m)=>{const e=r.every||1;if(e<=1)return true;const mo=+m.slice(5);return((mo-(r.month||1))%e+e)%e===0};
-const ruleWhen=r=>{const e=r.every||1;if(e<=1)return`毎月${r.day}日`;if(e===12)return`毎年${r.month}月${r.day}日`;const ms=[];for(let i=0;i<12;i+=e)ms.push(((r.month-1+i)%12)+1);return`${e}か月ごと（${ms.sort((a,b)=>a-b).join('・')}月）${r.day}日`};
+const ruleWhen=r=>{const e=r.every||1,dd=r.day>=31?'末':r.day+'日';if(e<=1)return`毎月${dd}`;if(e===12)return`毎年${r.month}月${dd}`;const ms=[];for(let i=0;i<12;i+=e)ms.push(((r.month-1+i)%12)+1);return`${e}か月ごと（${ms.sort((a,b)=>a-b).join('・')}月）${dd}`};
 function runAuto(){
   if(!S.start)return;
   const t=today();let changed=false;
@@ -825,7 +826,7 @@ function drawRule(){
   <div class="grid2"><label class="f">分類<select id="rCat">${catList(RF.type).filter(c=>c[0]!=='使途不明').map(([c])=>`<option ${c===RF.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
   ${items.length?`<label class="f">項目<select id="rItem">${items.map(i=>`<option ${i===RF.item?'selected':''}>${esc(i)}</option>`).join('')}</select></label>`:'<span></span>'}</div>
   <div class="grid2"><label class="f">${RF.type==='income'?'入金先':'支払い方法'}<select id="rAcct">${accts.map(([k,l])=>`<option value="${k}" ${k===RF.acct?'selected':''}>${l}</option>`).join('')}</select></label>
-  <label class="f">何日<input id="rDay" inputmode="numeric" value="${RF.day}"></label></div>
+  <label class="f">何日（月末は31）<input id="rDay" inputmode="numeric" value="${RF.day}"></label></div>
   <div class="grid2"><label class="f">間隔<select id="rEvery">${[[1,'毎月'],[2,'2か月ごと'],[3,'3か月ごと'],[6,'6か月ごと'],[12,'毎年']].map(([v,l])=>`<option value="${v}" ${(RF.every||1)===v?'selected':''}>${l}</option>`).join('')}</select></label>
   ${(RF.every||1)>1?`<label class="f">${RF.every===12?'何月':'始まりの月'}<select id="rMonth">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${(RF.month||1)===i+1?'selected':''}>${i+1}月</option>`).join('')}</select></label>`:'<span></span>'}</div>
   <p class="hint">追加した日より後の分から自動で記録されます。</p>
@@ -837,7 +838,7 @@ function readRule(){RF.name=$('#rName').value.trim();RF.amount=toYen($('#rAmt').
 function openSetup(){
   const i=S.init,st=S.start||ymOf(today())+'-01';
   openSheet(`<div class="sh-head"><button class="link" data-act="close">閉じる</button><b>最初の残高</b><button class="link strong" data-act="saveSetup">保存</button></div>
-  <p class="hint">開始日の朝、仕送り・家賃が動く前の残高を入れてください。開始日の仕送りと家賃は自動で記録されます。</p>
+  <p class="hint">開始日の朝、仕送りが入る前の残高を入れてください。開始日の仕送りは自動で記録されます。</p>
   <label class="f">開始日<input id="sStart" type="date" value="${esc(st)}"></label>
   <div class="grid2">${ACCTS.map(([k,l])=>`<label class="f">${l}<input inputmode="numeric" data-init="${k}" value="${i[k]||''}" placeholder="0"></label>`).join('')}</div>
   <label class="f">カードの未払い額（前月に使って、まだ引き落とされていない分）<input inputmode="numeric" data-init="card" value="${i.card||''}" placeholder="0"></label>
