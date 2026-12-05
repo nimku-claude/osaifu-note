@@ -118,7 +118,7 @@ h3{font-size:13px;color:var(--sub);font-weight:500;margin:16px 0 8px;scroll-marg
 .rl{flex:1;display:flex;flex-direction:column}.rt{font-weight:500}.rs{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ra{font-weight:700;white-space:nowrap}.rb{font-size:12px;color:var(--sub);font-family:'Space Grotesk','M PLUS Rounded 1c',sans-serif;overflow-wrap:anywhere}.ra.income{color:var(--pos)}.ra.transfer,.ra.adjust{color:var(--sub)}
 .empty{color:var(--sub);text-align:center;padding:36px 16px}
-.tabs{position:fixed;left:0;right:0;bottom:var(--hb,0px);transition:bottom .15s;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px env(safe-area-inset-bottom);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:var(--hb,0px);transition:bottom .15s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px env(safe-area-inset-bottom);z-index:5}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 0 8px;font-size:12.5px;font-weight:700;color:var(--sub);border-radius:14px}
 .tabs svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabs button.on{color:var(--wallet);background:var(--mint)}
@@ -205,7 +205,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-sp
 <main id="view"><p class="empty">読み込み中…</p></main>
 </div></div>
 <nav class="tabs" id="tabs">
-<button data-act="tab" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホーム</button><button data-act="tab" data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>一覧</button><button data-act="tab" data-v="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button><button data-act="tab" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/></svg>集計</button><button data-act="tab" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>設定</button>
+<button data-act="tab" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホーム</button><button data-act="tab" data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>一覧</button><button data-act="tab" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/></svg>集計</button><button data-act="tab" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>設定</button>
 </nav></div>
 <button class="fab" id="fab" data-act="new" aria-label="記録する">＋</button>
 <div class="ov" id="sheetOv" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -236,7 +236,7 @@ const ACCTS=[['bank','銀行'],['cash','現金'],['paypay','PayPay'],['dpay','d�
 const PAY=[...ACCTS,['card','カード']];
 const FROM=[...ACCTS,['sbi','SBI証券']];
 const TO=[...ACCTS,['card','カード'],['sbi','SBI証券']];
-const NAME=Object.fromEntries([...TO]);
+const NAME=Object.fromEntries([...TO,['none','不明']]);
 const EXP=[['🍜 食費',['スーパー','外食','学食・弁当','コンビニ','カフェ・おやつ']],['🚖 交通',['バス・電車','新幹線・飛行機']],['🏠 住居/通信',['家賃','水道代','ガス代','電気代','通信代']],['🎮 ゲーム・ポケモン',[]],['📱 サブスク',[]],['🪑 生活用品',[]],['🖼 レジャー',[]],['📙 教育',[]],['🧥 ファッション/美容',[]],['酒、飲み会',[]],['🧘🏼 健康',[]],['娯楽',[]],['その他',[]],['使途不明',[]]];
 const INC=[['💰 給料',[]],['👵🏻 両親',[]],['その他の収入',[]],['使途不明',[]]];
 const catList=t=>t==='income'?INC:EXP;
@@ -293,6 +293,7 @@ function save(){S.savedAt=Date.now();localSave();scheduleBackup()}
 
 /* ---- 計算 ---- */
 function applyRec(b,r){
+  if(r.acct==='none')return;
   if(r.type==='income')b[r.acct]+=r.amount;
   else if(r.type==='expense'){if(r.acct==='card')b.card+=r.amount;else b[r.acct]-=r.amount}
   else if(r.type==='adjust')b[r.acct]+=r.dir*r.amount;
@@ -311,7 +312,7 @@ function running(){
   const b={...S.init},m={};
   const rs=[...S.records].sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.ts||0)-(y.ts||0));
   for(const r of rs){
-    const ks=[r.acct,r.to].filter((k,i,a)=>k&&k!=='sbi'&&a.indexOf(k)===i),bef=ks.map(k=>b[k]);
+    const ks=[r.acct,r.to].filter((k,i,a)=>k&&k!=='sbi'&&k!=='none'&&a.indexOf(k)===i),bef=ks.map(k=>b[k]);
     applyRec(b,r);m[r.id]=ks.map((k,i)=>[k,bef[i],b[k]]);
   }
   return m;
@@ -642,7 +643,7 @@ function calc(e){
 const payKey=()=>E.type==='income'?'in:'+E.cat:E.cat+'/'+(E.item||'');
 const splitIc=c=>{const m=String(c).match(/^((?:\p{Extended_Pictographic}|\u{1F3FB}|\u{1F3FC}|\u{1F3FD}|\u{1F3FE}|\u{1F3FF}|️|‍)+)\s*(.*)$/u);return m?[m[1],m[2]]:['',c]};
 const tile=(k,v,on,label,ic,big)=>`<button class="tile ${on?'on':''}" data-act="tpick" data-k="${k}" data-v="${esc(v)}">${ic?`<span class="ic">${esc(ic)}</span>`:big?`<span class="ic tx">${esc(big)}</span>`:''}<span>${esc(label)}</span></button>`;
-const PIC={bank:'銀',cash:'¥',paypay:'P',dpay:'d',icoca:'IC',univ:'学',card:'C',sbi:'証'};
+const PIC={none:'?',bank:'銀',cash:'¥',paypay:'P',dpay:'d',icoca:'IC',univ:'学',card:'C',sbi:'証'};
 function openEntry(rec,preset){
   E=rec?{...rec,expr:String(rec.amount),tags:[...(rec.tags||[])],panel:null}:{id:null,type:'expense',expr:'',cat:'',item:'',acct:'cash',to:'',tags:[],memo:'',date:today(),...(preset||{}),panel:'amt'};
   if(preset&&preset.amount)E.expr=String(preset.amount);
@@ -670,7 +671,7 @@ function drawEntry(){
     h+=`<div class="panel"><div class="tiles">${cats.map(([c])=>{const[ic,l]=splitIc(c);return tile('cat',c,E.cat===c,l,ic,l.slice(0,1))}).join('')}</div>
     ${items.length?`<h3 id="secItem">${esc(E.cat)}の項目</h3><div class="tiles">${items.map(i=>tile('item',i,E.item===i,i,'',i.slice(0,1))).join('')}</div>`:''}</div>`;
   }else if(P==='pay'||P==='from'||P==='to'){
-    const list=P==='to'?TO.filter(([k])=>k!==E.acct):P==='from'?FROM:(E.type==='income'?ACCTS:PAY),k=P==='to'?'to':'acct',cur=P==='to'?E.to:E.acct;
+    const list=P==='to'?TO.filter(([k])=>k!==E.acct):P==='from'?FROM:(E.type==='income'?[...ACCTS,['none','不明']]:E.type==='lend'?PAY:[...PAY,['none','不明']]),k=P==='to'?'to':'acct',cur=P==='to'?E.to:E.acct;
     h+=`<div class="panel"><div class="tiles">${list.map(([a,l])=>tile(k,a,cur===a,l,'',PIC[a])).join('')}</div></div>`;
   }else{
     const known=[...new Set(S.records.flatMap(r=>r.tags||[]).concat(E.tags))];
@@ -698,7 +699,7 @@ function saveEntry(){
   const old=E.id?S.records.find(r=>r.id===E.id):null;
   const rec={id:E.id||uid(),ts:old?old.ts:Date.now(),date:E.date,type:E.type,amount,cat:E.type==='transfer'?'':E.cat,item:E.type==='transfer'?'':(E.item||''),acct:E.acct,to:E.type==='transfer'?E.to:'',tags:E.tags,memo:E.memo.trim()};
   if(old&&old.auto)rec.auto=old.auto;
-  if(E.type!=='transfer')S.lastPay[payKey()]=E.acct;
+  if(E.type!=='transfer'&&E.acct!=='none')S.lastPay[payKey()]=E.acct;
   if(old)S.records[S.records.indexOf(old)]=rec;else S.records.push(rec);
   save();closeSheet();render();toast(old?'更新しました':'記録しました');
 }
