@@ -82,6 +82,8 @@ h3{font-size:13px;color:var(--sub);font-weight:500;margin:16px 0 8px;scroll-marg
 .tinfo{margin:10px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;min-height:46px}
 .tinfo b{font-family:'Space Grotesk',sans-serif;font-size:20px}
 .dots{display:flex;justify-content:center;gap:6px;padding:8px 0 0;font-size:12px;color:var(--sub)}
+.swl{animation:swl .2s ease-out}.swr{animation:swr .2s ease-out}@keyframes swl{from{transform:translateX(40px);opacity:.4}}@keyframes swr{from{transform:translateX(-40px);opacity:.4}}@media(prefers-reduced-motion:reduce){.swl,.swr{animation:none}}
+#pieSw{touch-action:pan-y}
 .pie-nav{display:flex;align-items:center;justify-content:space-between;padding:4px 8px}
 .pie-nav b{font-size:17px}.pie-nav button{padding:10px 16px;font-size:20px;min-height:44px}
 .pie-seg{display:flex;gap:8px;padding:8px 16px 0}.pie-seg .seg{flex:1;margin:0}
@@ -577,7 +579,7 @@ let STV=null;
 function viewStats(){
   if(STV)return statsSub();
   const imp=S.hist.length?'':`<div class="rem" style="margin:12px 16px 0;flex-wrap:wrap"><div><b>らくな家計簿の過去データ</b><span>書き出したExcelファイル（.xlsx）を読み込むと、${esc(mLabel(ymOf(S.start)))}より前の記録もこの集計で見られます</span></div><label class="btn" style="cursor:pointer;position:relative">読み込む<input type="file" id="histFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`;
-  return `${imp}${pieHTML()}<div class="leg" style="margin-top:14px">
+  return `${imp}<div id="pieSw">${pieHTML()}</div><div class="leg" style="margin-top:14px">
    <button data-act="stv" data-v="trend"><i style="background:var(--wallet)"></i><span class="nm">支出全体の推移</span><span></span><span></span><span class="go">›</span></button>
    <button data-act="stv" data-v="table"><i style="background:var(--sub)"></i><span class="nm">月ごとの収入・支出</span><span></span><span></span><span class="go">›</span></button>
    <button data-act="stv" data-v="tags"><i style="background:var(--sub)"></i><span class="nm">タグごとの合計</span><span></span><span></span><span class="go">›</span></button></div>`;
@@ -968,6 +970,16 @@ document.addEventListener('change',ev=>{
   else if(t.id==='rEvery'){readRule();drawRule()}
   else if(t.id==='rType'||t.id==='rCat'){readRule();if(t.id==='rType'){RF.type=t.value;RF.cat=catList(RF.type)[0][0];RF.acct=RF.type==='income'?'bank':RF.acct}RF.item='';drawRule()}
 });
+/* 集計：横スワイプで月を切り替え */
+let SW=null;
+document.addEventListener('touchstart',ev=>{const t=ev.touches[0];SW=ev.target.closest&&ev.target.closest('#pieSw')&&t?{x:t.clientX,y:t.clientY}:null},{passive:true});
+document.addEventListener('touchend',ev=>{
+  if(!SW||TAB!=='stats'||STV)return;const t=ev.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;SW=null;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2)return;
+  const first=allMonths()[0]||ymOf(today()),m=addMonth(SP.m,dx>0?-1:1);
+  if(m<first||m>ymOf(today()))return toast(dx>0?'これより前の記録はありません':'これより先の月はありません');
+  SP.m=m;render();const el=$('#pieSw');if(el){el.classList.remove('swl','swr');void el.offsetWidth;el.classList.add(dx>0?'swr':'swl')}
+},{passive:true});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='eTag'){ev.preventDefault();$('[data-act=addTag]').click()}});
 
 /* ---- バックアップ（ファイルに書き出す） ---- */
