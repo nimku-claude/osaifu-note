@@ -60,7 +60,7 @@ h3{font-size:13px;color:var(--sub);font-weight:500;margin:16px 0 8px;scroll-marg
 .wcard span{font-size:13px;font-weight:700;display:flex;justify-content:space-between}
 .wcard b{font-family:'Space Grotesk',sans-serif;font-size:22px;white-space:nowrap}
 .wcard small{font-size:11px;opacity:.85;font-weight:500}
-.wcard.bank{background:#24406b;color:#fff}.wcard.bank i{width:24px;height:18px;border-radius:4px;background:#e8c76a}
+.wcard.bank{background:#24406b;color:#fff;width:236px;height:auto;min-height:96px;gap:4px}.wcard .gauge{height:8px;border-radius:4px;background:#7fd3a8;overflow:hidden;margin-top:2px}.wcard .gauge em{display:block;height:100%;background:#e8c76a}.wcard small.gl{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:600;white-space:nowrap}.wcard small.gl span{font-size:11px;font-weight:600}.wcard small.gl s{text-decoration:none;color:#ffb4ab}.warn{background:light-dark(#fde8e6,#3a1714);border:1.5px solid var(--neg);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.warn b{color:var(--neg)}.warn span{font-size:13px;color:var(--ink)}.wcard.bank i{width:24px;height:18px;border-radius:4px;background:#e8c76a}
 .wcard.cash{background:#e9f1dd;color:#2c3b1e;border:2px solid #b7cc98;border-radius:8px}
 .wcard.pay{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 16px}
@@ -324,6 +324,8 @@ function running(){
 const total=b=>ACCTS.reduce((s,[k])=>s+b[k],0);
 /* 今月引き落とされるカード代（まだ引き落とされていない分） */
 function cardThisMonth(t,b){const m=ymOf(t),d=nextBiz(m+'-26');if(S.done['card:'+m]||d<S.start)return 0;return Math.max(0,Math.min(b.card,cardDue(m)))}
+/* 銀行に残しておくお金（銀行から引かれる予定） */
+function bankKeep(t,b,pd){const ct=cardThisMonth(t,b),items=[];if(ct>0)items.push({name:'カード',amount:ct,date:nextBiz(ymOf(t)+'-26')});for(const p of pd)if(p.acct==='bank')items.push(p);return{items,sum:items.reduce((s,x)=>s+x.amount,0)}}
 /* 今月使える残り（固定費の予定は別） */
 const avail=(b,t)=>total(b)-cardThisMonth(t||today(),b);
 function cardDue(m){
@@ -371,11 +373,11 @@ function paidIn(m,cat,item){return S.records.some(x=>ymOf(x.date)===m&&x.type===
 function pending(){
   if(!S.start)return[];
   const t=today(),m=ymOf(t),mo=+m.slice(5),out=[];
-  for(const r of S.rules){if(r.type!=='expense'||r.acct==='card'||!inMonth(r,m))continue;const d=dayIn(m,r.day);if(d>t&&!S.done[r.id+':'+m])out.push({name:r.name,amount:r.amount,when:`${+d.slice(8)}日`})}
-  for(const r of S.rem){if(r.type!=='expense'||!r.est)continue;if(r.odd&&mo%2===0)continue;if(!paidIn(m,r.cat,r.item))out.push(r.estM?{name:r.name,amount:withBuf(r.estM[mo-1]),when:`${mo}月の目安＋${S.buffer}%`}:{name:r.name,amount:r.est,when:'目安'})}
+  for(const r of S.rules){if(r.type!=='expense'||r.acct==='card'||!inMonth(r,m))continue;const d=dayIn(m,r.day);if(d>t&&!S.done[r.id+':'+m])out.push({name:r.name,amount:r.amount,when:`${+d.slice(8)}日`,acct:r.acct,date:d})}
+  for(const r of S.rem){if(r.type!=='expense'||!r.est)continue;if(r.odd&&mo%2===0)continue;if(!paidIn(m,r.cat,r.item))out.push(r.estM?{name:r.name,amount:withBuf(r.estM[mo-1]),when:`${mo}月の目安＋${S.buffer}%`,acct:r.acct}:{name:r.name,amount:r.est,when:'目安',acct:r.acct})}
   for(const p of S.plans){
     const even=mo%2===0,prev=addMonth(m,-1);
-    if(even?!paidIn(m,p.cat,p.item):(!paidIn(prev,p.cat,p.item)&&!paidIn(m,p.cat,p.item)&&prev>=ymOf(S.start)))out.push({name:p.name,amount:p.est,when:'目安'});
+    if(even?!paidIn(m,p.cat,p.item):(!paidIn(prev,p.cat,p.item)&&!paidIn(m,p.cat,p.item)&&prev>=ymOf(S.start)))out.push({name:p.name,amount:p.est,when:'目安',acct:p.acct||S.lastPay[p.cat+'/'+p.item]||null});
   }
   return out;
 }
@@ -420,13 +422,14 @@ function render(){
 }
 function viewHome(){
   const t=today(),b=balances(t),pd=pending(),pt=pd.reduce((s,p)=>s+p.amount,0),all=total(b),ct=cardThisMonth(t,b),cn=b.card-ct;
-  const cd=nextBiz(ymOf(t)+'-26'),nm=addMonth(ymOf(t),1),ncd=nextBiz(nm+'-26');
+  const cd=nextBiz(ymOf(t)+'-26'),nm=addMonth(ymOf(t),1),ncd=nextBiz(nm+'-26'),bk=bankKeep(t,b,pd),free=b.bank-bk.sum;
   let h=`<section class="wallet"><div class="flap"></div><div class="clasp"></div><div class="lbl">今月使える残り</div><div class="num">${yen(all-ct-pt)}</div><div class="sub">全部 ${yen(all).replace('¥','')} − 今月のカード ${yen(ct).replace('¥','')} − 固定費 ${yen(pt).replace('¥','')}</div></section>`;
   const rem=activeRem();
+  if(free<0){const ds=bk.items.map(x=>x.date).filter(Boolean).sort(),by=ds[0]?dLabel(ds[0])+'の引き落とし':'引き落とし';h+=`<section class="sec"><div class="warn"><b>銀行のお金が ${yen(-free)} 足りません</b><span>${esc(by)}までに銀行へ入れておいてください（残しておく分 ${yen(bk.sum)}：${esc(bk.items.map(x=>x.name+' '+yen(x.amount)).join('、'))}）</span></div></section>`}
   if(S.start&&(!S.lastBackup||S.lastBackup<ymOf(t)+'-01'))h+=`<section class="sec"><div class="rem"><div><b>今月のバックアップ</b><span>${S.lastBackup?'最後は '+esc(dLabel(S.lastBackup)):'まだ一度もしていません'}</span></div><button class="btn" data-act="bk">保存する</button></div></section>`;
   if(rem.length)h+=`<section class="sec"><h2>入力のお知らせ</h2>${rem.map(r=>`<div class="rem"><div><b>${esc(r.name)}</b><span>${esc(NAME[r.acct])}・${r.odd?'奇数月の':'毎月'}${r.day}日から</span></div><button class="btn" data-act="remIn" data-id="${r.id}">入力</button><button class="link" data-act="remSkip" data-id="${r.id}" style="color:#6b5d10">なし</button></div>`).join('')}</section>`;
   h+=`<section><h2 class="sec" style="margin:0;padding-bottom:6px">おさいふの中身</h2><div class="cards">
-   <button class="wcard bank" data-act="adj" data-k="bank"><span>銀行<i></i></span><b>${yen(b.bank)}</b></button>
+   <button class="wcard bank" data-act="adj" data-k="bank"><span>銀行<i></i></span><b>${yen(b.bank)}</b>${bk.sum?`<div class="gauge" aria-hidden="true"><em style="width:${b.bank>0?Math.min(100,bk.sum/b.bank*100):100}%"></em></div><small class="gl"><span>残しておく ${yen(bk.sum)}</span><span>${free<0?'<s>足りない</s>':'移していい '+yen(free)}</span></small>`:''}</button>
    <button class="wcard cash" data-act="adj" data-k="cash"><span>現金</span><b>${yen(b.cash)}</b></button>
    <button class="wcard pay" data-act="adj" data-k="paypay"><span>PayPay</span><b>${yen(b.paypay)}</b></button></div>
    <div class="minis">${[['dpay','d払い'],['icoca','ICOCA'],['univ','大学IC']].map(([k,l])=>`<button class="mini" data-act="adj" data-k="${k}"><span>${l}</span><b>${yen(b[k])}</b></button>`).join('')}</div>
