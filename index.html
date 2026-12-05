@@ -1007,7 +1007,10 @@ async function restoreFile(file){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){runAuto();render()}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}));
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||!navigator.serviceWorker.controller)return;reloaded=true;if(!$('#sheetOv').hidden||!$('#dlgOv').hidden)return;location.reload()});
+}
 
 /* Claudeアプリの上のバーなどで画面の下が隠れている分だけ、タブを持ち上げる */
 try{const th=[];for(let i=0;i<=200;i++)th.push(i/200);
