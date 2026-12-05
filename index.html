@@ -273,8 +273,8 @@ function blank(){return{v:1,savedAt:0,start:null,init:{bank:0,cash:0,paypay:0,dp
   {id:'m-water',name:'水道代',type:'expense',cat:'🏠 住居/通信',item:'水道代',acct:'bank',day:15,odd:true,est:5720},
   {id:'m-elec',name:'電気代',type:'expense',cat:'🏠 住居/通信',item:'電気代',acct:'paypay',day:25,odd:false,est:3000,estM:[5400, 5400, 5800, 2800, 2400, 2400, 3200, 5700, 5000, 2600, 2800, 4300]}],
  buffer:20,
- plans:[{id:'p-net',name:'通信代',cat:'🏠 住居/通信',item:'通信代',est:6600}],
- hist:[],favs:[],done:{},skip:{},lastPay:{'🏠 住居/通信/家賃':'bank','🏠 住居/通信/水道代':'bank','🏠 住居/通信/ガス代':'bank','🏠 住居/通信/電気代':'paypay','in:💰 給料':'bank','in:👵🏻 両親':'bank'}}}
+ plans:[{id:'p-net',name:'通信代',cat:'🏠 住居/通信',item:'通信代',est:6600,acct:'bank'}],
+ hist:[],favs:[],done:{},skip:{},lastPay:{'🏠 住居/通信/家賃':'bank','🏠 住居/通信/水道代':'bank','🏠 住居/通信/ガス代':'bank','🏠 住居/通信/電気代':'paypay','🏠 住居/通信/通信代':'bank','in:💰 給料':'bank','in:👵🏻 両親':'bank'}}}
 let S=null;
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 if(!S||!S.v)S=blank();
@@ -288,6 +288,7 @@ function migrate(){
   if(!S.mig2){const y=(S.rules||[]).find(r=>r.id==='r-mx7rhbxodrctu'||r.name==='YouTubeプレミアム');if(y&&S.start)y.since=S.start;S.mig2=1}
   if(!S.mig3){if(!(S.rules||[]).some(r=>r.id==='r-amazon'))S.rules.push({id:'r-amazon',name:'Amazonプライム',type:'expense',amount:2950,cat:'📱 サブスク',item:'',acct:'paypay',day:11,every:12,month:2,since:S.start||null});S.mig3=1}
   if(!S.mig5){const y=(S.rules||[]).find(r=>r.id==='r-yachin');if(y&&y.day===1){y.day=31;for(const k of Object.keys(S.done))if(k.startsWith('r-yachin:')){const m=k.slice(9),i=S.records.findIndex(x=>x.auto===k&&x.date===m+'-01');if(i>=0){S.records.splice(i,1);delete S.done[k]}}}S.mig5=1}
+  if(!S.mig6){const n=(S.plans||[]).find(x=>x.id==='p-net');if(n)n.acct='bank';if(S.lastPay&&!S.lastPay['🏠 住居/通信/通信代'])S.lastPay['🏠 住居/通信/通信代']='bank';S.mig6=1}
   if(!S.mig4){if(!(S.rules||[]).some(r=>r.id==='r-pokesleep'))S.rules.push({id:'r-pokesleep',name:'ポケモンスリープ',type:'expense',amount:4900,cat:'📱 サブスク',item:'',acct:'card',day:15,every:6,month:3,since:S.start||null});S.mig4=1}
   for(const r of S.rem){const d=b.rem.find(x=>x.id===r.id);if(d&&d.est&&r.est==null)r.est=d.est;if(d&&d.estM&&!r.estM)r.estM=[...d.estM];if(r.id==='m-water'&&r.est===5400)r.est=5720}
 }
