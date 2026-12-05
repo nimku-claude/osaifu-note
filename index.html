@@ -84,6 +84,7 @@ h3{font-size:13px;color:var(--sub);font-weight:500;margin:16px 0 8px;scroll-marg
 .dots{display:flex;justify-content:center;gap:6px;padding:8px 0 0;font-size:12px;color:var(--sub)}
 .swl{animation:swl .2s ease-out}.swr{animation:swr .2s ease-out}@keyframes swl{from{transform:translateX(40px);opacity:.4}}@keyframes swr{from{transform:translateX(-40px);opacity:.4}}@media(prefers-reduced-motion:reduce){.swl,.swr{animation:none}}
 #pieSw{touch-action:pan-y}
+.msw{display:flex;width:120px;margin:8px auto 0;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}.msw button{flex:1;border-radius:999px;padding:5px 0;font-size:13px;font-weight:700;color:var(--sub);min-height:32px}.msw button.on{background:var(--wallet);color:#fff}
 .pie-nav{display:flex;align-items:center;justify-content:space-between;padding:4px 8px}
 .pie-nav b{font-size:17px}.pie-nav button{padding:10px 16px;font-size:20px;min-height:44px}
 .pie-seg{display:flex;gap:8px;padding:8px 16px 0}.pie-seg .seg{flex:1;margin:0}
@@ -533,14 +534,15 @@ function trendHTML(c){
   return `<div class="tr"><p>${SP.mode==='month'?`直近${keys.length}か月`:'年ごと'}の推移　平均 <b>${yen(avg)}</b></p><div class="bars">${keys.map(k=>`<button data-act="spgo" data-v="${k}" aria-label="${k} ${yen(val[k])}" class="${k===cur?'on':''}"><span style="height:${val[k]/max*100}%;background:${c.col}"></span></button>`).join('')}</div><div class="blab">${keys.map((k,i)=>`<span>${SP.mode==='month'?((i%2===(keys.length-1)%2)?+k.slice(5)+'月':''):k.slice(2)+'年'}</span>`).join('')}</div></div>`;
 }
 function pieHTML(){
-  SP.mode='month';SP.type='expense';
+  SP.type='expense';const Y=SP.mode==='year';
   const{list,tot}=catStats(),R=80,C=2*Math.PI*R;let acc=0;
-  const pm=SP.m;SP.m=addMonth(pm,-1);const prev=catStats();SP.m=pm;const pv={};prev.list.forEach(c=>pv[c.cat]=c.sum);const td=tot-prev.tot;
+  const pm=SP.m,py=SP.y;if(Y)SP.y=String(+py-1);else SP.m=addMonth(pm,-1);const prev=catStats();SP.m=pm;SP.y=py;const pv={};prev.list.forEach(c=>pv[c.cat]=c.sum);const td=tot-prev.tot;
   const segs=list.map(c=>{const len=tot?c.sum/tot*C:0,g=list.length>1?Math.min(2,len/3):0,h=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="${c.col}" stroke-width="34" stroke-dasharray="${Math.max(0,len-g)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 110 110)"/>`;acc+=len;return h}).join('');
-  const first=allMonths()[0]||ymOf(today()),canPrev=SP.m>first,canNext=SP.m<ymOf(today());
-  let h=`<div class="pie-nav"><button data-act="sp" data-v="prev" aria-label="前の月" ${canPrev?'':'disabled style="opacity:.3"'}>‹</button><b>${mLabel(SP.m)}</b><button data-act="sp" data-v="next" aria-label="次の月" ${canNext?'':'disabled style="opacity:.3"'}>›</button></div>
-  <div class="pie"><svg viewBox="0 0 220 220" role="img" aria-label="${esc(mLabel(SP.m))}の分類別支出"><circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--line)" stroke-width="34"/>${segs}</svg><div class="c"><span>支出の合計</span><b>${yen(tot)}</b><small>${list.reduce((s,c)=>s+c.n,0)}件</small></div></div>${prev.tot?`<p class="hint" style="text-align:center;margin:0 0 6px">先月より <b class="${td>0?'up':'dn'}">${td>0?'+':''}${yen(td)}</b></p>`:''}`;
-  if(!list.length)return h+'<p class="empty">この月の支出はありません</p>';
+  const first=allMonths()[0]||ymOf(today()),canPrev=Y?SP.y>first.slice(0,4):SP.m>first,canNext=Y?SP.y<today().slice(0,4):SP.m<ymOf(today()),lab=Y?`${SP.y}年（1〜12月）`:mLabel(SP.m),unit=Y?'年':'月';
+  let h=`<div class="msw"><button data-act="spmode" data-v="month" class="${Y?'':'on'}">月</button><button data-act="spmode" data-v="year" class="${Y?'on':''}">年</button></div>
+  <div class="pie-nav"><button data-act="sp" data-v="prev" aria-label="前の${unit}" ${canPrev?'':'disabled style="opacity:.3"'}>‹</button><b>${lab}</b><button data-act="sp" data-v="next" aria-label="次の${unit}" ${canNext?'':'disabled style="opacity:.3"'}>›</button></div>
+  <div class="pie"><svg viewBox="0 0 220 220" role="img" aria-label="${esc(lab)}の分類別支出"><circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--line)" stroke-width="34"/>${segs}</svg><div class="c"><span>支出の合計</span><b>${yen(tot)}</b><small>${list.reduce((s,c)=>s+c.n,0)}件</small></div></div>${prev.tot?`<p class="hint" style="text-align:center;margin:0 0 6px">${Y?'前の年':'先月'}より <b class="${td>0?'up':'dn'}">${td>0?'+':''}${yen(td)}</b></p>`:''}`;
+  if(!list.length)return h+`<p class="empty">この${unit}の支出はありません</p>`;
   return h+`<div class="leg">${list.map(c=>`<button data-act="spcat" data-v="${esc(c.cat)}"><i style="background:${c.col}"></i><span class="nm">${esc(c.cat)}</span><span class="pc">${(tot?c.sum/tot*100:0).toFixed(1)}%${prev.tot?(()=>{const d=c.sum-(pv[c.cat]||0);return d?`<em class="${d>0?'up':'dn'}">${d>0?'+':''}${yen(d)}</em>`:'<em>±0</em>'})():''}</span><span class="am">${yen(c.sum)}</span><span class="go">›</span></button>`).join('')}</div>`;
 }
 /* 推移（週間・月間・年間） */
@@ -920,7 +922,8 @@ document.addEventListener('click',async ev=>{
   }
   else if(a==='cm'){CM=addMonth(CM,+v);render()}
   else if(a==='sp'){if(v==='month'||v==='year')SP.mode=v;else if(v==='expense'||v==='income')SP.type=v;else{const d=v==='prev'?-1:1;if(SP.mode==='month')SP.m=addMonth(SP.m,d);else SP.y=String(+SP.y+d)}SP.open='';render()}
-  else if(a==='spcat'){STV={kind:'trend',cat:v};render();scrollTo(0,0)}
+  else if(a==='spmode'){SP.mode=v;render()}
+  else if(a==='spcat'){if(SP.mode==='year')TR='year';STV={kind:'trend',cat:v};render();scrollTo(0,0)}
   else if(a==='stv'){STV={kind:v,cat:null};render();scrollTo(0,0)}
   else if(a==='stback'){STV=null;render();scrollTo(0,0)}
   else if(a==='more'){LIM+=300;$('#lr').innerHTML=listRows()}
@@ -976,9 +979,9 @@ document.addEventListener('touchstart',ev=>{const t=ev.touches[0];SW=ev.target.c
 document.addEventListener('touchend',ev=>{
   if(!SW||TAB!=='stats'||STV)return;const t=ev.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;SW=null;
   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2)return;
-  const first=allMonths()[0]||ymOf(today()),m=addMonth(SP.m,dx>0?-1:1);
-  if(m<first||m>ymOf(today()))return toast(dx>0?'これより前の記録はありません':'これより先の月はありません');
-  SP.m=m;render();const el=$('#pieSw');if(el){el.classList.remove('swl','swr');void el.offsetWidth;el.classList.add(dx>0?'swr':'swl')}
+  const first=allMonths()[0]||ymOf(today()),Y=SP.mode==='year',m=Y?String(+SP.y+(dx>0?-1:1)):addMonth(SP.m,dx>0?-1:1);
+  if(Y?(m<first.slice(0,4)||m>today().slice(0,4)):(m<first||m>ymOf(today())))return toast(dx>0?'これより前の記録はありません':'これより先はありません');
+  if(Y)SP.y=m;else SP.m=m;render();const el=$('#pieSw');if(el){el.classList.remove('swl','swr');void el.offsetWidth;el.classList.add(dx>0?'swr':'swl')}
 },{passive:true});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='eTag'){ev.preventDefault();$('[data-act=addTag]').click()}});
 
